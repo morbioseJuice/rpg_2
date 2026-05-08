@@ -23,7 +23,7 @@ rooms_grid = [
     ["blank", "blank", "blank", "room4", "room5"],
     ["blank", "nugg2", "nugg1", "hall1", "room6", "nugg3"], 
     ["room2", "room1", "corr1", "room3"],  # Row 0: room2 at (0,0), room1 at (1,0)
-    ["blank", "blank", "blank"]
+    ["blank", "blank", "shop1"]
 ]
 
 # Generate room positions from the 2D grid
@@ -203,7 +203,9 @@ class Player:
                 tx, ty = c * TILE_SIZE, r * TILE_SIZE
                 tw, th = TILE_SIZE, TILE_SIZE
                 if px + pw > tx and px < tx + tw and py + ph > ty and py < ty + th:
-                    if t == 6:  # nugget
+                    if t == 3:  # respawn point
+                        shop_text = "Respawn point set"
+                    elif t == 6:  # nugget
                         curroom[r][c] = 0
                         self.nuggets += 1
                     elif t == 7:  # coin
@@ -213,7 +215,7 @@ class Player:
                     elif t == 10:  # money bag
                         if self.coin < self.coinCapacity:
                             curroom[r][c] = 0
-                            self.coin += min(10, self.coinCapacity - self.coin)
+                            self.coin += 10
                     elif t == 11:  # orb
                         curroom[r][c] = 0
                         self.orbs += 1
