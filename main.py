@@ -20,8 +20,9 @@ shop_text = ""
 
 # Define rooms as a 2D grid (list of lists, where each sublist is a row)
 rooms_grid = [
-    ["blank", "nugg2", "nugg1"], 
-    ["room2", "room1", "corr1"],  # Row 0: room2 at (0,0), room1 at (1,0)
+    ["blank", "blank", "blank", "room4", "room5"],
+    ["blank", "nugg2", "nugg1", "hall1", "room6", "nugg3"], 
+    ["room2", "room1", "corr1", "room3"],  # Row 0: room2 at (0,0), room1 at (1,0)
     ["blank", "blank", "blank"]
 ]
 
@@ -97,8 +98,8 @@ class Player:
         # position
         self.x = x
         self.y = y
-        self.w = 48
-        self.h = 48
+        self.w = 30
+        self.h = 30
         self.respawn_x = x
         self.respawn_y = y
 
