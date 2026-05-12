@@ -5,16 +5,50 @@ pygame.init()
 
 # Colors for tiles (same as main.py)
 def get_color(tile):
-    if tile == 0:
+    t = tile if isinstance(tile, int) else tile[0]
+
+    if t == 0:
         return (0, 0, 0)  # empty
-    elif tile == 1:
-        return (255, 255, 255)  # wall
-    elif tile == 2:
-        return (255, 0, 0)  # checkpoint
-    elif isinstance(tile, list) and tile[0] == 9:
-        return (0, 255, 0)  # checkpoint message
+    elif t == 1:
+        return (122, 122, 116)  # wall
+    elif t == 2:
+        return (255, 0, 0)  # death
+    elif t == 3:
+        return (0, 0, 255)  # respawn point
+    elif t == 4:
+        return (0, 0, 0)  # door opening
+    elif t == 6:
+        return (255, 255, 0)  # nugget
+    elif t == 7:
+        return (255, 215, 0)  # coin
+    elif t == 9:
+        return (122, 122, 116)  # fake wall
+    elif t == 10:
+        return (139, 69, 19)  # money bag
+    elif t == 11:
+        return (255, 0, 255)  # orb
+    elif t == 12:
+        return (0, 0, 255)  # water
+    elif t == 13:
+        return (255, 0, 0)  # win flag
+    elif t == 14:
+        return (210, 210, 210)  # locked door
+    elif t == 15:
+        return (255, 255, 0)  # key
+    elif t == 20:
+        return (0, 128, 0)  # wallet upgrade
+    elif t == 23:
+        return (128, 0, 128)  # speed boots
+    elif t == 24:
+        return (0, 128, 128)  # raft
+    elif t == 25:
+        return (255, 255, 0)  # nugget purchase
+    elif t == 26:
+        return (200, 180, 140)  # sign
+    elif t == 30:
+        return (40, 200, 60)  # slime spawn
     else:
-        return (128, 128, 128)  # other tiles, gray
+        return (128, 128, 128)  # unknown, gray
 
 # Default room size
 ROOM_WIDTH = 15
@@ -98,18 +132,61 @@ while running:
     # Draw grid
     for y in range(ROOM_HEIGHT):
         for x in range(ROOM_WIDTH):
-            color = get_color(room[y][x])
-            pygame.draw.rect(screen, color, (x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE))
-            pygame.draw.rect(screen, (100, 100, 100), (x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE), 1)
-            # Draw tile number
             tile_num = room[y][x]
-            if isinstance(tile_num, list):
-                text_str = str(tile_num[0])
+            t = tile_num if isinstance(tile_num, int) else tile_num[0]
+            sx = x * TILE_SIZE
+            sy = y * TILE_SIZE
+
+            if t == 7:
+                # Coin
+                pygame.draw.rect(screen, get_color(0), (sx, sy, TILE_SIZE, TILE_SIZE))
+                pygame.draw.circle(screen, (255, 215, 0), (sx + TILE_SIZE // 2, sy + TILE_SIZE // 2), 3)
+            elif t == 14:
+                # Locked door with keyhole
+                pygame.draw.rect(screen, get_color(t), (sx, sy, TILE_SIZE, TILE_SIZE))
+                pygame.draw.circle(screen, (0, 0, 0), (sx + TILE_SIZE // 2, sy + TILE_SIZE // 2 - 2), 2)
+                pygame.draw.rect(screen, (0, 0, 0), (sx + TILE_SIZE // 2 - 1, sy + TILE_SIZE // 2 + 1, 2, 3))
+            elif t == 15:
+                # Key
+                pygame.draw.rect(screen, get_color(0), (sx, sy, TILE_SIZE, TILE_SIZE))
+                key_color = (255, 255, 0)
+                pygame.draw.circle(screen, key_color, (sx + 3, sy + TILE_SIZE // 2), 2)
+                pygame.draw.rect(screen, key_color, (sx + 4, sy + TILE_SIZE // 2 - 1, 7, 2))
+                pygame.draw.rect(screen, key_color, (sx + 11, sy + TILE_SIZE // 2 + 1, 1, 2))
+                pygame.draw.rect(screen, key_color, (sx + 13, sy + TILE_SIZE // 2 + 1, 1, 2))
+            elif t == 26:
+                # Sign: board on top, post below
+                pygame.draw.rect(screen, get_color(t), (sx + 2, sy + 1, 16, 8))
+                pygame.draw.rect(screen, (100, 80, 40), (sx + 2, sy + 1, 16, 8), 1)
+                pygame.draw.rect(screen, (139, 90, 43), (sx + 7, sy + 9, 6, 10))
+            elif t == 3:
+                # Checkpoint flag
+                pygame.draw.rect(screen, (0, 0, 0), (sx, sy, TILE_SIZE, TILE_SIZE))
+                pygame.draw.rect(screen, (100, 100, 100), (sx + 9, sy + 6, 2, 14))
+                pygame.draw.polygon(screen, (0, 0, 255), [(sx + 11, sy + 6), (sx + 19, sy + 6), (sx + 19, sy + 12), (sx + 11, sy + 10)])
+            elif t == 30:
+                # Slime spawn
+                pygame.draw.rect(screen, (0, 0, 0), (sx, sy, TILE_SIZE, TILE_SIZE))
+                is_key = isinstance(tile, list) and len(tile) > 1 and tile[1]
+                slime_color = (255, 255, 100) if is_key else (40, 200, 60)
+                pygame.draw.ellipse(screen, slime_color, (sx + 3, sy + 7, 14, 10))
+                if is_key:
+                    pygame.draw.circle(screen, (255, 255, 0), (sx + 10, sy + 12), 2)
             else:
-                text_str = str(tile_num)
-            text = font.render(text_str, True, (0, 0, 0))
-            text_rect = text.get_rect(center=(x * TILE_SIZE + TILE_SIZE // 2, y * TILE_SIZE + TILE_SIZE // 2))
-            screen.blit(text, text_rect)
+                color = get_color(tile_num)
+                pygame.draw.rect(screen, color, (sx, sy, TILE_SIZE, TILE_SIZE))
+
+            pygame.draw.rect(screen, (100, 100, 100), (sx, sy, TILE_SIZE, TILE_SIZE), 1)
+
+            # Draw tile number (skip 0)
+            if t != 0:
+                if isinstance(tile_num, list):
+                    text_str = str(tile_num[0])
+                else:
+                    text_str = str(tile_num)
+                text = font.render(text_str, True, (255, 255, 255))
+                text_rect = text.get_rect(center=(sx + TILE_SIZE // 2, sy + TILE_SIZE // 2))
+                screen.blit(text, text_rect)
 
     # UI
     ui_y = ROOM_HEIGHT * TILE_SIZE + 10
